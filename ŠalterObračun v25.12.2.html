@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калкулатор Нотарских Услуга</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        /* --- GOOGLE MATERIAL DESIGN 3 THEME --- */
+        :root {
+            /* Color Palette - Google Blue & Neutral */
+            --md-sys-color-primary: #0b57d0; /* Google Blue 600 */
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-primary-container: #d3e3fd; /* Blue 100 */
+            --md-sys-color-on-primary-container: #041e49;
+            
+            --md-sys-color-background: #f8f9fa; /* Google Grey 50 */
+            --md-sys-color-surface: #ffffff;
+            --md-sys-color-surface-container: #f0f4f9; /* Blue/Grey tint */
+            
+            --md-sys-color-on-surface: #1f1f1f; /* Grey 900 */
+            --md-sys-color-on-surface-variant: #444746; /* Grey 700 */
+            
+            --md-sys-color-outline: #747775;
+            --md-sys-color-outline-variant: #c4c7c5;
+            
+            --md-sys-color-success: #146c2e; /* Green 700 */
+            --md-sys-color-error: #b3261e; /* Red 600 */
+
+            /* Shapes & Spacing */
+            --md-sys-shape-corner-extra-large: 28px;
+            --md-sys-shape-corner-large: 16px;
+            --md-sys-shape-corner-full: 9999px;
+            --md-sys-shape-corner-small: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+                       font-family: "Inter", sans-serif;
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-surface);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* --- LAYOUT --- */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        @media (min-width: 1024px) {
+            .app-container {
+                flex-direction: row;
+                height: 100vh;
+                overflow: hidden;
+                padding: 1.5rem;
+                gap: 1.5rem;
+            }
+            .input-panel {
+                flex: 1.2;
+                overflow-y: auto;
+                padding-right: 0.5rem;
+                display: flex;
+                flex-direction: column;
+            }
+            .results-panel {
+                flex: 0.8;
+                overflow-y: auto;
+                padding-left: 0.5rem;
+            }
+        }
+
+        /* --- TABS (Segmented Button) --- */
+        .tabs-wrapper {
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-full);
+            padding: 4px;
+            display: flex;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: var(--md-sys-shape-corner-full);
+            color: var(--md-sys-color-on-surface-variant);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        /* --- CARDS & SECTIONS --- */
+        .card {
+            background-color: var(--md-sys-color-surface);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            border: 1px solid transparent;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin: 0 0 0.25rem 0;
+            color: var(--md-sys-color-on-surface);
+        }
+        .header-subtitle {
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 0.875rem;
+            margin: 0 0 1.5rem 0;
+        }
+
+        /* --- TABLES & LISTS --- */
+        .table-header {
+            display: flex;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface-variant);
+            padding: 0 0.5rem 0.5rem 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .col-num { width: 32px; text-align: center; flex-shrink: 0; }
+        .col-grid-4 { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; text-align: center;}
+        .col-grid-3 { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center;}
+        .col-action { width: 32px; flex-shrink: 0; }
+
+        .doc-row {
+            display: flex;
+            align-items: center;
+            background-color: var(--md-sys-color-surface);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-full);
+            padding: 4px 8px 4px 4px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .doc-row.selected {
+            background-color: var(--md-sys-color-primary-container);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .row-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--md-sys-color-surface-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-right: 8px;
+        }
+        
+        .doc-row.selected .row-number {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        /* --- INPUTS --- */
+        .qty-input {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-full);
+            height: 32px;
+            overflow: hidden;
+        }
+        
+        .doc-row.selected .qty-input {
+            background-color: var(--md-sys-color-surface);
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: var(--md-sys-color-on-surface-variant);
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:hover { background-color: rgba(0,0,0,0.05); }
+
+        .qty-val {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--md-sys-color-on-surface);
+            outline: none;
+            -moz-appearance: textfield;
+        }
+        .qty-val::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        /* --- BUTTONS --- */
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background-color: transparent;
+            border: 1px dashed var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-full);
+            color: var(--md-sys-color-primary);
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-add:hover {
+            background-color: var(--md-sys-color-surface-container);
+            border-style: solid;
+        }
+
+        .btn-remove {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--md-sys-color-outline);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-remove:hover {
+            background-color: #fee2e2;
+            color: var(--md-sys-color-error);
+        }
+
+        /* --- OPTIONS --- */
+        .option-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .chip-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--md-sys-color-surface-container);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        
+        .chip-check:hover { background-color: #e5e7eb; }
+        
+        input[type="checkbox"], input[type="radio"] {
+            accent-color: var(--md-sys-color-primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .nested-options {
+            margin-top: 0.75rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid var(--md-sys-color-outline-variant);
+            margin-left: 0.5rem;
+        }
+
+        .external-counter {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: 8px;
+            height: 36px;
+            margin-left: 8px;
+        }
+        .external-counter input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+        }
+        .external-counter button {
+            height: 100%;
+            padding: 0 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        .external-counter button:hover { background-color: rgba(0,0,0,0.05); }
+
+        /* --- RESULTS PANEL --- */
+        .results-card {
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            padding: 1.5rem;
+            position: sticky;
+            top: 0;
+        }
+
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .result-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--md-sys-color-primary);
+        }
+        
+        .results-card .result-total {
+             color: var(--md-sys-color-on-primary-container);
+        }
+
+        .payment-section {
+            background-color: var(--md-sys-color-surface);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+        .pay-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 4px;
+            text-align: right;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+        }
+        
+        .compact-input {
+            padding: 6px 8px;
+            font-size: 0.85rem;
+            height: 34px;
+            margin-bottom: 0;
+        }
+        
+        .compact-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .change-display {
+            text-align: right;
+            font-weight: 700;
+            color: var(--md-sys-color-success);
+            font-size: 1.1rem;
+        }
+
+        .clause-area {
+            margin-top: 1rem;
+            background-color: var(--md-sys-color-surface);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .clause-area:hover {
+            border-color: var(--md-sys-color-primary);
+            background-color: #f0f7ff;
+        }
+        .clause-copied {
+            background-color: #dcfce7 !important;
+            color: #14532d;
+            border-color: #14532d;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .dropdown {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--md-sys-color-outline);
+            background-color: var(--md-sys-color-surface);
+            margin-bottom: 8px;
+        }
+
+        /* Hide arrows/spinners for number inputs */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        
+        /* Textarea specific */
+        .custom-textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--md-sys-color-outline);
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
+        .custom-textarea:focus {
+            outline: 2px solid var(--md-sys-color-primary);
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="input-panel">
+            <div class="tabs-wrapper">
+                <button id="tab-potpis" class="tab-btn active">Овера Потписа</button>
+                <button id="tab-fotokopija" class="tab-btn">Овера Фотокопије</button>
+                <button id="tab-list" class="tab-btn">Лист Непокретности</button>
+            </div>
+
+            <div id="kalkulator-potpis">
+                <h1 class="header-title">Овера Потписа</h1>
+                <p class="header-subtitle">Унесите податке за сваку исправу посебно.</p>
+
+                <div class="card">
+                    <div class="table-header">
+                        <div class="col-num">Бр.</div>
+                        <div class="col-grid-4">
+                            <div>Странке</div>
+                            <div>Пр. лица</div>
+                            <div>Примерци</div>
+                            <div>Копије</div>
+                        </div>
+                        <div class="col-action"></div>
+                    </div>
+                    
+                    <div id="lista-dokumenata-potpis"></div>
+                    
+                    <button id="dodaj-dokument-potpis" type="button" class="btn-add">
+                        <span>+</span> Додај нову исправу
+                    </button>
+                </div>
+
+                <div class="option-group">
+                    <label class="chip-check">
+                        <input type="checkbox" id="terenska-overa"> Терен
+                    </label>
+                    <label class="chip-check">
+                        <input type="checkbox" id="svedoci-overa"> Сведоци
+                    </label>
+                    <label class="chip-check">
+                        <input type="checkbox" id="ovlascenje-overa"> Овлашћење
+                    </label>
+                </div>
+
+                <div id="terenska-opcije" class="nested-options hidden">
+                    <div style="margin-bottom: 8px;">
+                        <label style="margin-right: 10px;"><input type="radio" name="vreme-overa" value="tokom" checked> Радно време</label>
+                        <label><input type="radio" name="vreme-overa" value="van"> Ван радног времена</label>
+                    </div>
+                    <div style="display:flex; align-items:center;">
+                        <span>Додатни сати:</span>
+                        <div class="external-counter">
+                            <button data-action="decrement">-</button>
+                            <input type="number" id="broj-dodatnih-sati" value="0" min="0">
+                            <button data-action="increment">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="svedoci-opcije" class="nested-options hidden">
+                    <div style="display:flex; align-items:center;">
+                        <span>Број сведока:</span>
+                        <div class="external-counter">
+                            <button data-action="decrement">-</button>
+                            <input type="number" id="broj-svedoka" value="1" min="1">
+                            <button data-action="increment">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ovlascenje-opcije" class="nested-options hidden" style="margin-top: 8px; padding-left:0; border-left:none;">
+                    <div class="compact-row">
+                        <input type="text" id="ovl-ime" class="form-input compact-input" style="flex:3; min-width:100px;" placeholder="Име и презиме">
+                        <input type="text" id="ovl-mesto" class="form-input compact-input" style="flex:2; min-width:80px;" placeholder="Место и адреса">
+                        <input type="date" id="ovl-datum" class="form-input compact-input" style="flex:0 0 115px;" title="Датум рођења">
+                    </div>
+                    <div class="compact-row" style="margin-top:6px;">
+                        <select id="ovl-uloga" class="form-input compact-input" style="flex:1.5; min-width:100px;">
+                            <option value="приправника">приправника</option>
+                            <option value="сарадника">сарадника</option>
+                            <option value="помоћника">помоћника</option>
+                        </select>
+                        <select id="ovl-uop" class="form-input compact-input" style="flex:1; min-width:80px;">
+                            <option value="УОП-I:">УОП-I</option>
+                            <option value="УОП-II:">УОП-II</option>
+                            <option value="УОП-III:">УОП-III</option>
+                            <option value="УОП-IV:">УОП-IV</option>
+                            <option value="УОП-V:">УОП-V</option>
+                            <option value="УОП-VI:">УОП-VI</option>
+                            <option value="Ов.бр.:">Ов.бр.</option>
+                        </select>
+                        <input type="text" id="ovl-broj" class="form-input compact-input" style="flex:1; min-width:80px;" placeholder="xxx/xxxx">
+                    </div>
+                    <div class="compact-row" style="margin-top:6px;">
+                        <input type="text" id="ovl-overio" class="form-input compact-input" style="flex:2.5;" value="Јавног бележника Чедомира Марјановића из Пожаревца" placeholder="Овереном код...">
+                        <input type="date" id="ovl-datum-overe" class="form-input compact-input" style="flex:1;" title="Датум овере">
+                    </div>
+                    
+                    <p style="font-size:0.75rem; margin: 1rem 0 0.5rem 0; color:gray;">Кликни за копирање:</p>
+                    <div id="ovlascenje-text" class="clause-area" style="min-height:80px; margin-top:6px; font-size:0.8rem; white-space: pre-wrap;"></div>
+                    <p style="font-size:0.75rem; margin: 1rem 0 0.5rem 0; color:rgb(228, 44, 44);">!!! БРИШИ ДЕО НА КЛАУЗУЛИ <br>", у присуству Јавног бележника својеручно потписао ову исправу." </p>
+                </div>
+            </div>
+
+            <div id="kalkulator-fotokopija" class="hidden">
+                <h1 class="header-title">Овера Фотокопије</h1>
+                <p class="header-subtitle">Унесите податке за сваки документ посебно.</p>
+
+                <div class="card">
+                    <div class="table-header">
+                        <div class="col-num">Бр.</div>
+                        <div class="col-grid-3">
+                            <div>Страница</div>
+                            <div>Примерака</div>
+                            <div>Копије</div>
+                        </div>
+                        <div class="col-action"></div>
+                    </div>
+
+                    <div id="lista-dokumenata-fotokopija"></div>
+
+                    <button id="dodaj-dokument-fotokopija" type="button" class="btn-add">
+                        <span>+</span> Додај документ
+                    </button>
+                </div>
+            </div>
+
+            <div id="kalkulator-list" class="hidden">
+                <h1 class="header-title">Лист Непокретности</h1>
+                <p class="header-subtitle">Издавање листа непокретности.</p>
+                
+                <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-weight:500;">Број листова:</span>
+                    <div class="external-counter">
+                        <button data-action="decrement">-</button>
+                        <input type="number" id="broj-listova" value="0" min="0">
+                        <button data-action="increment">+</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="results-panel">
+            <div class="results-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <h2 style="margin:0; font-size:1.2rem;">Укупно</h2>
+                    <label style="font-size:0.85rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="besplatna-overa"> Бесплатна овера
+                    </label>
+                </div>
+
+                <div id="normal-price-container">
+                    <div class="result-line">
+                        <span>Награда:</span>
+                        <span id="cena-nagrada">0,00 дин</span>
+                    </div>
+                    <div class="result-line">
+                        <span>Трошкови:</span>
+                        <span id="cena-troskovi">0,00 дин</span>
+                    </div>
+                </div>
+                <div class="result-line">
+                    <span>Копирање:</span>
+                    <span id="cena-kopiranje">0,00 дин</span>
+                </div>
+                
+                <div class="result-total">
+                    <span>ЗА ПЛАЋАЊЕ:</span>
+                    <span id="ukupno-placanje">0,00 дин</span>
+                </div>
+            </div>
+
+            <div class="payment-section">
+                <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--md-sys-color-on-surface-variant);">Уплаћено:</label>
+                <input type="number" id="uplaceno-input" class="pay-input" placeholder="0">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:500;">Кусур:</span>
+                    <span id="kusur-prikaz" class="change-display">0,00 дин</span>
+                </div>
+            </div>
+
+            <div id="potpis-opis-naknade-container" class="hidden">
+                <p style="font-size:0.75rem; margin: 1rem 0 0.5rem 0; color:gray;">Кликни за копирање:</p>
+                <div id="potpis-opis-naknade" class="clause-area"></div>
+            </div>
+
+            <div id="fotokopija-opis-naknade-container" class="hidden">
+                <p style="font-size:0.75rem; margin: 1rem 0 0.5rem 0; color:gray;">Кликни за копирање:</p>
+                <div id="fotokopija-opis-naknade" class="clause-area"></div>
+            </div>
+            
+            <div id="besplatna-overa-container" class="hidden" style="margin-top:1rem;">
+                <select id="besplatna-overa-razlog" class="dropdown">
+                    <option value="">-- Разлог ослобођења --</option>
+                    <option value="obrazovanje">Упис (школа, факултет)</option>
+                    <option value="socijalno">Социјална/борачка заштита</option>
+                    <option value="nezaposleni">Запошљавање (НСЗ)</option>
+                </select>
+                <div id="besplatna-overa-klauzula" class="clause-area" style="min-height:50px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- DATA & CONFIG --- */
+        const CENE = {
+            POTPIS: { NAGRADA_FIZICKO: 216, TROSKOVI_FIZICKO: 432, NAGRADA_PRAVNO: 648, TROSKOVI_PRAVNO: 1512, TERENSKI_RADNO: 4320, TERENSKI_VAN_RADNOG: 10800, TERENSKI_DODATNI_SAT: 2160, PO_SVEDOKU: 4320 },
+            FOTOKOPIJA: { NAGRADA_PO_STRANICI: 216, TROSKOVI_PO_DOKUMENTU: 432 },
+            LIST_NEPOKRETNOSTI: 1296,
+            KOPIJA_NASA: 20
+        };
+
+        const BESPLATNE_KLAUZULE = {
+            obrazovanje: "Исправа се издаје за потребе уписa у предшколске установе образовања, установе основног и средњег образовања, за први упис у високошколске установе, за потребе конкурса за пријем у установе ученичког и студентског стандарда, као и за потребе конкурса за ученичке и студентске кредите И У ДРУГЕ СВРХЕ СЕ НЕ МОЖЕ УПОТРЕБИТИ.",
+            socijalno: "Исправа се издаје за потребе остваривање права обавезног социјалног осигурања, социјалне заштите, борачко-инвалидске заштите и заштите цивилних инвалида рата, којима се уређује финансијска подршка породици са децом, као и за акте у поступку остваривања права жртава породичног насиља ИУ ДРУГЕ СВРХЕ СЕ НЕ МОЖЕ УПОТРЕБИТИ.",
+            nezaposleni: "Исправа се издаје за потребе незапослених лицима којима треба да послужи за заснивање радног односа и остваривање права по том основу ИУ ДРУГЕ СВРХЕ СЕ НЕ МОЖЕ УПОТРЕБИТИ."
+        };
+
+        /* --- DOM ELEMENTS --- */
+        const els = {
+            tabs: { potpis: document.getElementById('tab-potpis'), fotokopija: document.getElementById('tab-fotokopija'), list: document.getElementById('tab-list') },
+            views: { potpis: document.getElementById('kalkulator-potpis'), fotokopija: document.getElementById('kalkulator-fotokopija'), list: document.getElementById('kalkulator-list') },
+            lists: { potpis: document.getElementById('lista-dokumenata-potpis'), fotokopija: document.getElementById('lista-dokumenata-fotokopija') },
+            btns: { addPotpis: document.getElementById('dodaj-dokument-potpis'), addFoto: document.getElementById('dodaj-dokument-fotokopija') },
+            
+            // OPTIONS updated with Ovlascenje inputs
+            opts: { 
+                teren: document.getElementById('terenska-overa'), 
+                svedoci: document.getElementById('svedoci-overa'), 
+                ovlascenje: document.getElementById('ovlascenje-overa'),
+                
+                terenDiv: document.getElementById('terenska-opcije'), 
+                svedociDiv: document.getElementById('svedoci-opcije'),
+                ovlascenjeDiv: document.getElementById('ovlascenje-opcije'),
+                
+                // New Ovlascenje Inputs
+                ovlIme: document.getElementById('ovl-ime'),
+                ovlMesto: document.getElementById('ovl-mesto'),
+                ovlDatum: document.getElementById('ovl-datum'),
+                ovlUloga: document.getElementById('ovl-uloga'),
+                ovlUop: document.getElementById('ovl-uop'),
+                ovlBroj: document.getElementById('ovl-broj'),
+                ovlOverio: document.getElementById('ovl-overio'),
+                ovlDatumOvere: document.getElementById('ovl-datum-overe'),
+                ovlText: document.getElementById('ovlascenje-text')
+            },
+            
+            inputs: { 
+                svedoci: document.getElementById('broj-svedoka'), 
+                terenSati: document.getElementById('broj-dodatnih-sati'), 
+                list: document.getElementById('broj-listova'),
+                uplaceno: document.getElementById('uplaceno-input')
+            },
+            res: {
+                nagrada: document.getElementById('cena-nagrada'),
+                troskovi: document.getElementById('cena-troskovi'),
+                kopiranje: document.getElementById('cena-kopiranje'),
+                ukupno: document.getElementById('ukupno-placanje'),
+                kusur: document.getElementById('kusur-prikaz'),
+                besplatna: document.getElementById('besplatna-overa'),
+                contNormal: document.getElementById('normal-price-container'),
+                contBesplatna: document.getElementById('besplatna-overa-container'),
+                contClauseP: document.getElementById('potpis-opis-naknade-container'),
+                contClauseF: document.getElementById('fotokopija-opis-naknade-container'),
+                txtClauseP: document.getElementById('potpis-opis-naknade'),
+                txtClauseF: document.getElementById('fotokopija-opis-naknade'),
+                selRazlog: document.getElementById('besplatna-overa-razlog'),
+                txtClauseB: document.getElementById('besplatna-overa-klauzula')
+            }
+        };
+
+        let currentTab = 'potpis';
+        let isClauseCopying = false;
+
+        /* --- LOGIC --- */
+        const fmt = (n) => n.toLocaleString('sr-RS', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        
+        const numToText = (num) => {
+            num = Math.round(num);
+            if (num === 0) return 'нула';
+            const units = ['', 'један', 'два', 'три', 'четири', 'пет', 'шест', 'седам', 'осам', 'девет'];
+            const tens = ['', '', 'двадесет', 'тридесет', 'четрдесет', 'педесет', 'шездесет', 'седамдесет', 'осамдесет', 'деведесет'];
+            const teens = ['десет', 'једанаест', 'дванаест', 'тринаест', 'четрнаест', 'петнаест', 'шеснаест', 'седамнаест', 'осамнаест', 'деветнаест'];
+            const hundreds = ['', 'сто', 'двеста', 'триста', 'четиристо', 'петсто', 'шесто', 'седамсто', 'осамсто', 'деветсто'];
+            
+            if (num < 10) return units[num];
+            if (num < 20) return teens[num-10];
+            if (num < 100) return tens[Math.floor(num/10)] + (num%10 ? ' ' + units[num%10] : '');
+            if (num < 1000) return hundreds[Math.floor(num/100)] + (num%100 ? ' ' + numToText(num%100) : '');
+            if (num >= 1000) return (num === 1000 ? 'хиљаду' : numToText(Math.floor(num/1000)) + ' хиљада') + (num%1000 ? ' ' + numToText(num%1000) : '');
+            return num.toString();
+        };
+
+        // Date to Text Logic (Ordinal for day, Genitive for month, full year)
+        const datumUTekst = (dateStr) => {
+            if (!dateStr) return "...";
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return "...";
+            
+            const dan = d.getDate();
+            const mesec = d.getMonth(); // 0-11
+            const godina = d.getFullYear();
+
+            const daniTekst = ['','првог','другог','трећег','четвртог','петог','шестог','седмог','осмог','деветог','десетог',
+                'једанаестог','дванаестог','тринаестог','четрнаестог','петнаестог','шеснаестог','седамнаестог','осамнаестог','деветнаестог','двадесетог',
+                'двадесет првог','двадесет другог','двадесет трећег','двадесет четвртог','двадесет петог','двадесет шестог','двадесет седмог','двадесет осмог','двадесет деветог','тридесетог', 'тридесет првог'];
+            
+            const meseciTekst = ['јануара','фебруара','марта','априла','маја','јуна','јула','августа','септембра','октобра','новембра','децембра'];
+
+            // Logic for Year as Text (Ordinal)
+            let gText = numToText(godina);
+            
+            // Fix grammar for 1000s (jedan hiljada -> hiljadu) - DODATO ZA ISPRAVKU GODINE
+            gText = gText.replace("један хиљада", "хиљаду");
+            
+            // Fix grammar for 2000s (dva hiljada -> dve hiljade)
+            gText = gText.replace("два хиљада", "две хиљаде");
+
+            // Convert last word to ordinal feminine (for "godine")
+            const words = gText.split(' ');
+            const lastWord = words[words.length - 1];
+            
+            const ordinals = {
+                'један': 'прве', 'два': 'друге', 'три': 'треће', 'четири': 'четврте', 'пет': 'пете',
+                'шест': 'шесте', 'седам': 'седме', 'осам': 'осме', 'девет': 'девете', 'нула': 'ните',
+                'десет': 'десете', 'једанаест': 'једанаесте', 'дванаест': 'дванаесте', 'тринаест': 'тринаесте',
+                'четрнаест': 'четрнаесте', 'петнаест': 'петнаесте', 'шеснаест': 'шеснаесте', 'седамнаест': 'седамнаесте',
+                'осамнаест': 'осамнаесте', 'деветнаест': 'деветнаесте', 'двадесет': 'двадесете', 'тридесет': 'тридесете',
+                'четрдесет': 'четрдесете', 'педесет': 'педесете', 'шездесет': 'шездесете', 'седамдесет': 'седамдесете',
+                'осамдесет': 'осамдесете', 'деведесет': 'деведесете', 'сто': 'стоте', 'хиљаду': 'хиљадите'
+            };
+
+            if (ordinals[lastWord]) {
+                words[words.length - 1] = ordinals[lastWord];
+            } else {
+                // Fail-safe for complex endings if any missed
+                if(!lastWord.endsWith('е')) words[words.length - 1] += 'е'; 
+            }
+            gText = words.join(' ');
+
+            return `${daniTekst[dan]} ${meseciTekst[mesec]} ${gText} године`;
+        };
+
+        const updateOvlascenjeText = () => {
+            const ime = els.opts.ovlIme.value.trim() || "_________________";
+            const mesto = els.opts.ovlMesto.value.trim() || "_________________";
+            
+            let datumFormatted = "...";
+            let datumSlovima = "";
+            
+            const dVal = els.opts.ovlDatum.value;
+            if (dVal) {
+                const dObj = new Date(dVal);
+                const day = String(dObj.getDate()).padStart(2, '0');
+                const month = String(dObj.getMonth() + 1).padStart(2, '0');
+                const year = dObj.getFullYear();
+                datumFormatted = `${day}.${month}.${year}.`;
+                datumSlovima = ` (${datumUTekst(dVal)})`;
+            }
+            
+            const uloga = els.opts.ovlUloga.value;
+            const uop = els.opts.ovlUop.value;
+            const uopBroj = els.opts.ovlBroj.value.trim() || "_______";
+            
+            // New Overio logic
+            const overioText = els.opts.ovlOverio.value.trim() || "Јавног бележника Чедомира Марјановића из Пожаревца";
+            
+            let datumOvereTxt = "19.11.2015.";
+            const dOvere = els.opts.ovlDatumOvere.value;
+            if (dOvere) {
+                 const dObj = new Date(dOvere);
+                 const day = String(dObj.getDate()).padStart(2, '0');
+                 const month = String(dObj.getMonth() + 1).padStart(2, '0');
+                 const year = dObj.getFullYear();
+                 datumOvereTxt = `${day}.${month}.${year}.`;
+            }
+
+            const text = `у својству пуномоћника заступа ${ime} , рођен/а дана ${datumFormatted}${datumSlovima}, из места ${mesto}, у присуству јавнобележничког ${uloga} својеручно потписао/ла ову исправу. \nОвлашћење подносиоца исправе за заступање утврђено је на основу пуномоћја ${uop} ${uopBroj} овереном код ${overioText},  дана ${datumOvereTxt} године.`;
+            
+            // CHANGED: textContent instead of value for div
+            els.opts.ovlText.textContent = text;
+        };
+
+        const calc = () => {
+            // 1. Potpis Costs
+            let pNagrada = 0, pTroskovi = 0, pKopije = 0;
+            els.lists.potpis.querySelectorAll('.doc-row').forEach(row => {
+                const stranaka = parseInt(row.querySelector('.in-stranke').value)||0;
+                let pravna = parseInt(row.querySelector('.in-pravna').value)||0;
+                const primeraka = parseInt(row.querySelector('.in-primerci').value)||0;
+                const kopije = parseInt(row.querySelector('.in-kopije').value)||0;
+                if(pravna > stranaka) { pravna = stranaka; row.querySelector('.in-pravna').value = pravna; }
+                
+                pNagrada += (CENE.POTPIS.NAGRADA_PRAVNO * pravna + CENE.POTPIS.NAGRADA_FIZICKO * (stranaka - pravna)) * primeraka;
+                pTroskovi += (CENE.POTPIS.TROSKOVI_PRAVNO * pravna + CENE.POTPIS.TROSKOVI_FIZICKO * (stranaka - pravna)) * primeraka;
+                pKopije += CENE.KOPIJA_NASA * kopije;
+            });
+            
+            let terenski = 0, svedoci = 0;
+            if(els.opts.teren.checked) {
+                const isVan = document.querySelector('input[name="vreme-overa"]:checked').value === 'van';
+                terenski = isVan ? CENE.POTPIS.TERENSKI_VAN_RADNOG : CENE.POTPIS.TERENSKI_RADNO;
+                terenski += (parseInt(els.inputs.terenSati.value)||0) * CENE.POTPIS.TERENSKI_DODATNI_SAT;
+            }
+            if(els.opts.svedoci.checked) svedoci = (parseInt(els.inputs.svedoci.value)||0) * CENE.POTPIS.PO_SVEDOKU;
+
+            // 2. Fotokopija Costs
+            let fNagrada = 0, fTroskovi = 0, fKopije = 0;
+            els.lists.fotokopija.querySelectorAll('.doc-row').forEach(row => {
+                const str = parseInt(row.querySelector('.in-str').value)||0;
+                const prim = parseInt(row.querySelector('.in-prim').value)||0;
+                const kop = parseInt(row.querySelector('.in-kop').value)||0;
+                fNagrada += (CENE.FOTOKOPIJA.NAGRADA_PO_STRANICI * str) * prim;
+                fTroskovi += CENE.FOTOKOPIJA.TROSKOVI_PO_DOKUMENTU * prim;
+                fKopije += CENE.KOPIJA_NASA * kop;
+            });
+
+            // 3. List Costs
+            let lTroskovi = (parseInt(els.inputs.list.value)||0) * CENE.LIST_NEPOKRETNOSTI;
+
+            // Totals
+            const isFree = els.res.besplatna.checked;
+            const totalNagrada = isFree ? 0 : (pNagrada + fNagrada);
+            const totalTroskovi = isFree ? 0 : (pTroskovi + terenski + svedoci + fTroskovi + lTroskovi);
+            const totalKopije = pKopije + fKopije;
+            const grandTotal = totalNagrada + totalTroskovi + totalKopije;
+
+            // UI Updates
+            els.res.nagrada.textContent = fmt(totalNagrada) + ' дин';
+            els.res.troskovi.textContent = fmt(totalTroskovi) + ' дин';
+            els.res.kopiranje.textContent = fmt(totalKopije) + ' дин';
+            els.res.ukupno.textContent = fmt(grandTotal) + ' дин';
+
+            els.res.contNormal.classList.toggle('hidden', isFree);
+            els.res.contBesplatna.classList.toggle('hidden', !isFree);
+            
+            // Kusur
+            const paid = parseFloat(els.inputs.uplaceno.value)||0;
+            els.res.kusur.textContent = paid >= grandTotal ? fmt(paid - grandTotal) + ' дин' : '0,00 дин';
+
+            // Clauses Generation
+            if (!isClauseCopying) {
+                generateClauses(isFree, grandTotal);
+            }
+        };
+
+        const generateClauses = (isFree, total) => {
+            // Potpis Clause
+            if(currentTab === 'potpis' && !isFree && total > 0) {
+                const row = els.lists.potpis.querySelector('.selected');
+                if(row) {
+                    els.res.contClauseP.classList.remove('hidden');
+                    
+                    // Recalculate specific costs for selected row
+                    const stranaka = parseInt(row.querySelector('.in-stranke').value)||0;
+                    let pravna = parseInt(row.querySelector('.in-pravna').value)||0;
+                    const primeraka = parseInt(row.querySelector('.in-primerci').value)||0;
+                    if(pravna > stranaka) pravna = stranaka;
+                    const fizicka = stranaka - pravna;
+
+                    const nagrada = (CENE.POTPIS.NAGRADA_PRAVNO * pravna + CENE.POTPIS.NAGRADA_FIZICKO * fizicka) * primeraka;
+                    const troskovi = (CENE.POTPIS.TROSKOVI_PRAVNO * pravna + CENE.POTPIS.TROSKOVI_FIZICKO * fizicka) * primeraka;
+
+                    const nagradaTxt = `${fmt(nagrada)} динара (${numToText(nagrada)} динара)`;
+                    const troskoviTxt = `${fmt(troskovi)} динара (${numToText(troskovi)} динара)`;
+                    
+                    let txt = `Накнада за оверу ${primeraka} (${numToText(primeraka)}) примерка наплаћена је у укупном износу од ${nagradaTxt} са урачунатим ПДВ-ом на основу члана 21 тарифног броја 8 Јавнобележничке тарифе, као и материјални трошкови наплаћени по тарифном броју 8 Јавнобележничке тарифе у укупном износу од ${troskoviTxt}.`;
+
+                    if (els.opts.teren.checked) {
+                        const opcija = document.querySelector('input[name="vreme-overa"]:checked').value;
+                        const osnovna = (opcija === 'van') ? CENE.POTPIS.TERENSKI_VAN_RADNOG : CENE.POTPIS.TERENSKI_RADNO;
+                        const terenskiTxt = `${fmt(osnovna)} динара (${numToText(osnovna)} динара)`;
+                        const dodatak = (opcija === 'van') ? " и ван радног времена" : "";
+                        txt += ` Накнада за оверу ван канцеларије${dodatak} Јавног бележника наплаћена је у укупном износу од ${terenskiTxt}.`;
+
+                        const sati = parseInt(els.inputs.terenSati.value) || 0;
+                        if (sati > 0) {
+                            const satiCena = sati * CENE.POTPIS.TERENSKI_DODATNI_SAT;
+                            const satiTxt = `${fmt(satiCena)} динара (${numToText(satiCena)} динара)`;
+                            const satiRec = sati === 1 ? 'сат' : (sati > 1 && sati < 5 ? 'сата' : 'сати');
+                            txt += ` Накнада за ${sati} (${numToText(sati)}) додатна ${satiRec} рада ван канцеларије наплаћена је у износу од ${satiTxt}.`;
+                        }
+                    }
+
+                    if (els.opts.svedoci.checked) {
+                        const brSv = parseInt(els.inputs.svedoci.value) || 0;
+                        const svCena = brSv * CENE.POTPIS.PO_SVEDOKU;
+                        const svTxt = `${fmt(svCena)} динара (${numToText(svCena)} динара)`;
+                        txt += ` Накнада за учешће ${brSv} (${numToText(brSv)}) сведока наплаћена је у укупном износу од ${svTxt}.`;
+                    }
+
+                    els.res.txtClauseP.textContent = txt;
+                } else els.res.contClauseP.classList.add('hidden');
+            } else els.res.contClauseP.classList.add('hidden');
+
+            // Fotokopija Clause
+            if(currentTab === 'fotokopija' && !isFree && total > 0) {
+                const row = els.lists.fotokopija.querySelector('.selected');
+                if(row) {
+                    els.res.contClauseF.classList.remove('hidden');
+                    
+                    const str = parseInt(row.querySelector('.in-str').value)||0;
+                    const prim = parseInt(row.querySelector('.in-prim').value)||0;
+                    
+                    const nagrada = (CENE.FOTOKOPIJA.NAGRADA_PO_STRANICI * str) * prim;
+                    const troskovi = CENE.FOTOKOPIJA.TROSKOVI_PO_DOKUMENTU * prim;
+
+                    const nagradaTxt = `${fmt(nagrada)} динара (${numToText(nagrada)} динара)`;
+                    const troskoviTxt = `${fmt(troskovi)} динара (${numToText(troskovi)} динара)`;
+                    
+                    els.res.txtClauseF.textContent = `Накнада за оверу ${prim} (${numToText(prim)}) примерка фотокопије која садржи укупно ${str} (${numToText(str)}) страница наплаћена је у укупном износу од ${nagradaTxt} са урачунатим ПДВ-ом на основу члана 21 тарифног броја 10 Јавнобележничке тарифе, као и материјални трошкови наплаћени по тарифном броју 8 Јавнобележничке тарифе у укупном износу од ${troskoviTxt}.`;
+                } else els.res.contClauseF.classList.add('hidden');
+            } else els.res.contClauseF.classList.add('hidden');
+        };
+
+        /* --- ACTIONS --- */
+        const setTab = (id) => {
+            currentTab = id.replace('tab-', '');
+            Object.values(els.tabs).forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-'+currentTab).classList.add('active');
+            
+            Object.values(els.views).forEach(v => v.classList.add('hidden'));
+            document.getElementById('kalkulator-'+currentTab).classList.remove('hidden');
+
+            els.res.besplatna.disabled = (currentTab !== 'potpis');
+            if(currentTab !== 'potpis') els.res.besplatna.checked = false;
+            
+            const list = els.lists[currentTab];
+            if(list && list.children.length > 0 && !list.querySelector('.selected')) {
+                selectRow(list.firstElementChild);
+            }
+            calc();
+        };
+
+        const addRow = (type) => {
+            const list = els.lists[type];
+            const row = document.createElement('div');
+            row.className = 'doc-row';
+            const n = list.children.length + 1;
+            
+            let html = `<div class="row-number">${n}</div>`;
+            
+            if(type === 'potpis') {
+                html += `
+                <div class="col-grid-4">
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-stranke" value="1" min="1"><button class="qty-btn" data-act="+">+</button></div>
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-pravna" value="0" min="0"><button class="qty-btn" data-act="+">+</button></div>
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-primerci" value="1" min="1"><button class="qty-btn" data-act="+">+</button></div>
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-kopije" value="0" min="0"><button class="qty-btn" data-act="+">+</button></div>
+                </div>`;
+            } else {
+                html += `
+                <div class="col-grid-3">
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-str" value="1" min="1"><button class="qty-btn" data-act="+">+</button></div>
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-prim" value="1" min="1"><button class="qty-btn" data-act="+">+</button></div>
+                    <div class="qty-input"><button class="qty-btn" data-act="-">-</button><input type="number" class="qty-val in-kop" value="0" min="0"><button class="qty-btn" data-act="+">+</button></div>
+                </div>`;
+            }
+            
+            html += `<div class="col-action"><button class="btn-remove">✕</button></div>`;
+            row.innerHTML = html;
+            list.appendChild(row);
+            selectRow(row);
+        };
+
+        const selectRow = (row) => {
+            if(!row) return;
+            const parent = row.parentElement;
+            parent.querySelectorAll('.doc-row').forEach(r => r.classList.remove('selected'));
+            row.classList.add('selected');
+            calc();
+        };
+
+        /* --- EVENTS --- */
+        
+        // Mouse Scroll Support for Inputs
+        document.addEventListener('wheel', (e) => {
+            if (e.target.matches('input[type=number]')) {
+                e.preventDefault();
+                const input = e.target;
+                let currentValue = parseInt(input.value) || 0;
+                const minValue = input.getAttribute('min') ? parseInt(input.getAttribute('min')) : 0;
+
+                if (e.deltaY < 0) {
+                    currentValue++;
+                } else {
+                    currentValue--;
+                }
+
+                if (currentValue < minValue) {
+                    currentValue = minValue;
+                }
+
+                input.value = currentValue;
+                calc();
+            }
+        }, { passive: false });
+
+        document.addEventListener('click', e => {
+            const t = e.target;
+            
+            // Qty Buttons (+/-)
+            if(t.dataset.act) {
+                e.stopPropagation();
+                const input = t.parentElement.querySelector('input');
+                let v = parseInt(input.value)||0;
+                v = t.dataset.act === '+' ? v+1 : v-1;
+                if(v < parseInt(input.min||0)) v = parseInt(input.min||0);
+                input.value = v;
+                calc();
+                return;
+            }
+
+            // Remove Row
+            if(t.classList.contains('btn-remove')) {
+                e.stopPropagation();
+                const row = t.closest('.doc-row');
+                const list = row.parentElement;
+                row.remove();
+                // Renumber
+                Array.from(list.children).forEach((r,i) => r.querySelector('.row-number').textContent = i+1);
+                calc();
+                return;
+            }
+
+            // Select Row
+            const row = t.closest('.doc-row');
+            if(row) selectRow(row);
+
+            // Copy Clause
+            if((t.classList.contains('clause-area') || t.classList.contains('custom-textarea')) && t.textContent.trim()) {
+                // Custom textarea handled separately via readonly logic?
+                // Actually for custom textarea, click selects all usually.
+                // For clause-area div, we use the copy logic.
+                if(t.classList.contains('clause-area')) {
+                    const original = t.textContent;
+                    const ta = document.createElement('textarea');
+                    ta.value = original;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    
+                    isClauseCopying = true;
+                    t.textContent = "КОПИРАНО!";
+                    t.classList.add('clause-copied');
+                    setTimeout(() => {
+                        t.textContent = original;
+                        t.classList.remove('clause-copied');
+                        isClauseCopying = false;
+                    }, 1500);
+                }
+            }
+        });
+
+        // Inputs Change
+        document.addEventListener('input', e => {
+            if(e.target.matches('input[type=number], input[type=checkbox], input[type=radio]')) {
+                if(e.target.type === 'radio') calc();
+                else calc();
+            }
+            
+            // Ovlascenje Updates
+            if(e.target.id.startsWith('ovl-')) {
+                updateOvlascenjeText();
+            }
+        });
+        
+        // Special Handlers
+        els.btns.addPotpis.addEventListener('click', () => addRow('potpis'));
+        els.btns.addFoto.addEventListener('click', () => addRow('fotokopija'));
+        
+        ['potpis', 'fotokopija', 'list'].forEach(id => {
+            document.getElementById('tab-'+id).addEventListener('click', () => setTab(id));
+        });
+
+        els.opts.teren.addEventListener('change', () => els.opts.terenDiv.classList.toggle('hidden', !els.opts.teren.checked));
+        els.opts.svedoci.addEventListener('change', () => els.opts.svedociDiv.classList.toggle('hidden', !els.opts.svedoci.checked));
+        
+        // Ovlascenje toggler
+        els.opts.ovlascenje.addEventListener('change', () => {
+            els.opts.ovlascenjeDiv.classList.toggle('hidden', !els.opts.ovlascenje.checked);
+            if(els.opts.ovlascenje.checked) updateOvlascenjeText();
+        });
+        
+        els.res.selRazlog.addEventListener('change', () => {
+            const val = els.res.selRazlog.value;
+            let txt = "";
+            if (val) {
+                txt = BESPLATNE_KLAUZULE[val] + " На основу члана 21 тарифни број 10а Јавнобележничке тарифе, накнада за оверу није наплаћена.";
+            }
+            els.res.txtClauseB.textContent = txt;
+        });
+
+        /* --- INIT --- */
+        setTab('potpis');
+        updateOvlascenjeText(); // Init text
+    </script>
+</body>
+</html>
